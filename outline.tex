@@ -1,0 +1,158 @@
+% Compile from paper/ with pdflatex outline.tex (twice for cross-references).
+% Official package: https://media.icml.cc/Conferences/ICML2027/styles/icml2027.zip
+% Figures: e1-controls.png and shared-direction.png are built by make_figures.py from code/data/runs;
+% the others are saved outputs of notebooks 05 and 06 (named in each caption).
+\documentclass[letterpaper]{article}
+\usepackage{graphicx,amsmath}
+\newif\ificml
+\IfFileExists{icml2027.sty}{\icmltrue\usepackage{icml2027}}{\icmlfalse\usepackage[margin=0.95in]{geometry}}
+\usepackage{url}
+\newcommand{\workingtitle}{Input Tokens, Predicted Tokens, and Layerwise Geometry}
+\newcommand{\panel}[3]{\begin{center}\begin{minipage}{\linewidth}\centering\includegraphics[width=\linewidth]{figures/#1.png}\par\smallskip\raggedright\small\textbf{#2.} #3\end{minipage}\end{center}}
+% Working markers; remove before submission.
+\newcommand{\status}[1]{\par\noindent\textsf{\small[Status: #1]}\par}
+\newcommand{\fillin}[1]{\textsf{[#1]}}
+\begin{document}
+\ificml
+\twocolumn[\icmltitle{\workingtitle}\vskip 0.2in]
+\printAffiliationsAndNotice{}
+\else
+\title{\workingtitle}\author{Working manuscript}\date{26 November 2026}\maketitle
+\fi
+
+% ---------------------------------------------------------------------------
+\noindent\fbox{\begin{minipage}{0.94\linewidth}\small
+\textbf{Working assessment.} Current figures show Meta-Llama-3-8B. Replication across models is planned.
+\smallskip
+
+\begin{tabular}{@{}p{.23\linewidth}p{.69\linewidth}@{}}
+\textbf{Role} & \textbf{Evidence and open question}\\[3pt]
+Lead: ordering & Same-input pairs with different predictions are closer on average than different-input pairs sharing a prediction at every measured site. At the final block, removing the original embedding axis barely changes the gap. Removing held-out token-centroid contrasts reduces it by about 93\%.\\[3pt]
+Lead: depth profile & Holding input token and query fixed reveals an early rise, a dip and a late increase. The dip needs a fresh-sample estimate.\\[3pt]
+Methodological result & Centring removes the late competitor rebound on shuffled text. Would projection along a single fixed direction suffice?\\[3pt]
+Supporting controls & Cheng-style controls characterise population spread. Changing context length separates the raw spread maximum from the competitor-count landmark.
+\end{tabular}
+\end{minipage}}
+
+\begin{abstract}
+Possible directions for the multi-model paper:
+\begin{itemize}
+\item \textbf{Which prompts remain close?} Start with the two mixed groups in Figure~1, then use the fixed-input comparison to show how prediction identity distinguishes prompts within the same token.
+\item \textbf{When does the prediction gap narrow?} Lead with the early rise and subsequent dip if they replicate. Follow the two underlying distances to explain how the gap can shrink while both groups spread apart.
+\item \textbf{Which geometric findings survive centring?} Compare the persistence of the matched gap on normal text with the disappearance of the competitor rebound on shuffled text. These use different samples and statistics.
+\end{itemize}
+\end{abstract}
+
+\section{Introduction}
+Consider two pairs of prompts. In the first, the prompts end in the same token, but the model predicts different next tokens. In the second, the last tokens differ, but the model predicts the same next token. Which pair has closer hidden states? Early in the network, the shared input embedding gives the first pair an advantage. At the final block, the state is what the output layer uses to choose the next token. We check whether the ordering of the two pairs ever reverses.
+
+Layerwise geometry is usually summarised by one number per layer for a whole set of prompts, such as an intrinsic dimension or a participation ratio. These summaries show that something changes with depth, but not which prompts move apart or together. We therefore combine three measurements on the same model: the spread of all states at a block, the distance of each state to its own and to other prompts' final states, and distances between pairs grouped by input token and by predicted token.
+
+We first trace the four groups of prompt pairs. We then fix the query and final input token to examine the depth profile of the prediction gap. Finally, endpoint competition gives a concrete case in which changing the origin of cosine distance changes the trajectory one would infer. Appendix controls place these comparisons in the context of earlier work on population spread.
+
+\section{Related work}
+\paragraph{Spread across depth.} Cheng et al.\ estimated the intrinsic dimension of last-token states and found a mid-network peak. The peak was weaker on shuffled text, absent in untrained models, and coincided with the layers that transfer best to downstream tasks; they read it as an ``abstraction phase'' \cite{cheng}. Schulte and R\"ugamer argued that these profiles track how evenly variance is spread across directions, rather than a true dimension, and that growing vector lengths affect the estimator \cite{schulte}. Haim and McNamee found that context length and the choice of final tokens move the participation-ratio peak, and compared depth profiles with steering interventions \cite{haim}. A peak in overall spread does not tell us which prompts are moving apart. This motivates our pairwise comparisons.
+
+\paragraph{Trajectories towards the final state.} Mudarisov et al.\ follow each prompt's state relative to a bank of final states and count how many other prompts' final states are closer than its own \cite{mud}. They report raw cosine and length-normalised Euclidean distances, and a same-final-token comparison. We reimplement the measure and add shuffled text, untrained models and centred states.
+
+\paragraph{Reading out predictions.} The tuned lens learns a map from each layer to the output vocabulary \cite{lens}. It asks whether an intermediate state contains the eventual prediction. Our question is different: whether prompts that receive the same prediction are neighbours under cosine distance. A prediction can be readable along a few directions while the full states are far apart.
+
+\section{Setup}
+\paragraph{States.} For prompt $i$, $h_i^{(\ell)}$ is the residual stream at the last position after block $\ell$ ($\ell=0$ is the token embedding; final states $h_i^{(32)}$ are taken before the final normalisation). $t_i$ is the last input token, and $y_i$ is the model's top-1 next-token prediction.
+
+\paragraph{Data.} All analyses use Meta-Llama-3-8B (base, bf16).
+\begin{itemize}\itemsep0pt
+\item \emph{Spread:} 50,000 prompts per run. WikiText-103 windows of 20 words (Cheng et al.'s setting), and FineWeb sample-10BT windows of 256 tokens, one window per document.
+\item \emph{Endpoint competition:} 49,152 FineWeb-256 windows, one per document, in 48 disjoint banks of 1,024.
+\item \emph{Input vs prediction:} 2,000 FineWeb-256 windows, 40 documents for each of 50 frequent final tokens.
+\end{itemize}
+Controls: shuffled text (a word permutation of the whole corpus, as in Cheng et al.) and three random initialisations of the same architecture (seeds 0--2).
+
+\paragraph{Measures.}
+\begin{itemize}\itemsep0pt
+\item \emph{Spread:} participation ratio $\mathrm{PR}=(\sum_j\lambda_j)^2/\sum_j\lambda_j^2$ of the covariance eigenvalues $\lambda_j$. Because PR uses the covariance, it is invariant to adding the same vector to every state. Variation in loadings along a common axis still contributes to PR.
+\item \emph{Competitors:} other final states in the bank that are closer to $h_i^{(\ell)}$ than $h_i^{(32)}$ is, under cosine distance.
+\item \emph{Pair distances:} $d_\ell(i,j)=1-\cos(h_i^{(\ell)},h_j^{(\ell)})$, both states taken at the same block.
+\item \emph{Centring:} subtract each block's mean from its states before computing cosines. In the competitor analysis this centres queries on their block mean and endpoints on the final-block mean.
+\end{itemize}
+
+\paragraph{Uncertainty.} Spread uses a bootstrap over documents ($B=200$). The prediction gap uses label permutations within each input token (999 draws).
+
+\section{Results}
+
+\subsection{Prompts sharing their last input token remain closer than prompts sharing only their prediction}
+The embedding gives same-input pairs a head start. How much survives to the output? Across all 33 sites, the mean cosine distance for same-input, different-prediction pairs stays below that for different-input, same-prediction pairs. The difference falls from 0.7234 at the embedding to 0.0273 at block 31. At block 32 it widens to 0.0694 (distances 0.7263 and 0.7957). This ordering describes sampled groups with different pair compositions. We next test how much of this separation lies along the original embedding direction.
+
+Among different-input pairs the shared-prediction group is already 0.076 closer at the embedding. Among same-input pairs the embedding distance is exactly zero. We therefore examine prediction agreement again while holding the input and query fixed.
+\panel{input-prediction}{Figure 1. Input token versus prediction}{Left: mean cosine distance between states at the same block, for four groups of pairs. Right: different-prediction minus same-prediction distance, within each input group. 2,000 FineWeb-256 prompts, 50 final tokens with 40 prompts each; predictions are fixed final top-1 labels. Saved output of notebook 06, \S8.}
+
+\paragraph{Where does the final-block ordering come from?} We estimated each token's final-block mean from 20 prompts and evaluated both members of each pair on the remaining prompts, then swapped halves (notebook 06, sections 11--12). On these held-out pairs, the ordering gap was 0.0726. Removing the query token's original embedding direction from both states left a gap of 0.0722. Removing the span of the differences among the 50 final-block token means reduced it to 0.0052. Removing a random 50-dimensional subspace left 0.0725. Thus about 93\% of the measured gap disappears when we remove directions that distinguish tokens in other contexts at the same block. The 49-dimensional projection establishes where the gap is concentrated; fewer directions within that span could suffice.
+
+At the final block, after removing the centroid contrasts, same-input pairs sharing a prediction still have a smaller pooled mean distance than those with different predictions (0.845 versus 0.888). Whether the early rise and middle-layer dip in the equal-query-weighted Figure~2 survive this projection remains open.
+
+
+\subsection{Within the same input token, the prediction gap narrows before growing again}
+For each query, subtract its mean distance to same-prediction alternatives from its mean distance to different-prediction alternatives, each drawn from the other 39 prompts ending in its token. Both groups exist for 818 of 2,000 queries, spanning 48 input tokens and 109 predictions. We give each eligible query equal weight and keep its alternatives fixed across blocks.
+
+The raw gap reaches 0.0394 at block 1 and 0.0527 at block 3, falls to 0.0390 by block 10, and grows to 0.0759 at block 32. Between blocks 3 and 10 both groups spread apart: the same-prediction distance grows by 0.234 and the different-prediction distance by 0.220. Their unequal growth narrows the gap. Centring preserves this qualitative profile. The dip was identified by inspection. The permutation band tests a within-token label null at each block; uncertainty on the change between blocks remains to be estimated.
+\panel{matched-gap}{Figure 2. Prediction gap within the same input token}{Mean over 818 eligible queries of (distance to different-prediction alternatives) minus (distance to same-prediction alternatives), raw and centred on the 2,000 prompts. Grey: 95\% pointwise band from 999 label permutations within input tokens. Saved output of notebook 06, \S9.}
+\panel{gap-components}{Figure 3. What moves during the dip}{Same-prediction and different-prediction distances for the 818 eligible queries, raw and centred, and PR of those queries' states. Between blocks 3 and 10 the two distances grow by 0.234 and 0.220. Saved output of notebook 06, \S10.}
+
+\subsection{Centring removes the late competitor rebound on shuffled text}
+Does the sensitivity to centring depend on what we measure? Here we move from same-block distances on normal prompts to ranks of final endpoints relative to a moving query. On shuffled FineWeb the raw mean competitor count rises from 7.9 at block 16 to 57.5 at block 24. With centring it falls from 5.0 to 0.6. Projecting out the final input token's embedding direction leaves the rebound visible.
+
+Shuffled endpoints have mean cosine distance 0.20 before centring and 0.97 afterwards. For trained normal text the corresponding distances are 0.89 and 1.00; for random initialisations they are 0.99 and 1.00. The consequential change on shuffled text is the reversal of the competitor-count trend. Subtracting block-specific means establishes sensitivity to the choice of origin. Testing a single fixed direction would require a separate projection control.
+\panel{shared-direction}{Figure 4. Endpoint distances and competitor counts before and after centring}{(a) Mean cosine distance between final states in a bank, raw (solid) and centred (pale). Random init averages three seeds. (b) Mean number of competitors per context (log scale), raw (solid) and centred (dashed), FineWeb-256, 48 banks. Random init has zero at every block and is not drawn. Built by \texttt{make\_figures.py} from the saved competitor files.}
+
+\section{Discussion and next experiments}
+Input-token identity remains visible in the ordering of group means up to the final block. Within an input token, prediction identity is associated with additional separation. The strongest evidence for depth dependence would be replication of the early-to-middle dip: at the final block the state itself generates the prediction label. Shared suffixes could account for some of the early association.
+
+\begin{itemize}
+\item \textbf{Planned multi-model comparison.} Repeat the four-group ordering, matched gap and raw/centred rebound. Show eligibility and effect sizes by model. Fix corresponding relative-depth windows before inspecting new curves, retaining native block numbers.
+\item \textbf{Direct tests of the lead figures.} Repeat the Figure~2 within-query analysis after removing held-out token-centroid contrasts. Vary the number of centroid directions removed to determine how many account for the Figure~1 ordering. For Figures~2--3, fix the block-3 versus block-10 contrast on fresh Llama prompts, quantify uncertainty accounting for reused documents, and check how matching preceding tokens changes eligibility and the gap.
+\item \textbf{Optional extensions.} A lens comparison asks when the eventual prediction becomes readable. A behavioural intervention would address whether the model uses a particular direction. Neither is needed to define the present descriptive results.
+\end{itemize}
+The population-spread controls and paired context experiment are in the appendix. On short contexts, count halving coincides with the raw PR maximum at block 5. Lengthening the same prompts moves only the latter landmark. Whether population spread explains the prediction gap remains open.
+
+\section{Conclusion}
+In Llama, the two mixed groups preserve their distance ordering through the final block. Within a fixed final token, prediction-associated separation varies non-monotonically with depth. The matched gap survives centring, while a late rebound in endpoint competition on shuffled text disappears. How broadly each observation holds is the question for the planned cross-model runs.
+
+\section*{Impact Statement}
+\fillin{Draft.} These measurements concern the interpretation of hidden-state geometry. Inferring causal importance from pairwise distance alone could lead to misleading descriptions of model behaviour.
+
+\section*{AI Disclosure Statement}
+\fillin{To write: the actual AI assistance with literature synthesis, analysis code, figures and drafting, and how the authors checked each retained contribution.}
+
+\begin{thebibliography}{9}
+\bibitem{cheng} Cheng et al. Emergence of a high-dimensional abstraction phase in language transformers. ICLR 2025. arXiv:2405.15471v4.
+\bibitem{schulte} Schulte and R\"ugamer. \fillin{title}. AISTATS 2026. arXiv:2604.20276v1.
+\bibitem{haim} Haim and McNamee. Emergent causal-geometric dynamics across depth in large language models. Preprint, 2026. arXiv:2602.04931v2.
+\bibitem{mud} Mudarisov, Burtsev and State. The geometry of inference in transformer residual streams. Preprint, 2026. arXiv:2609.37824v1.
+\bibitem{lens} Belrose et al. Eliciting latent predictions from transformers with the tuned lens. arXiv:2303.08112, 2023.
+\end{thebibliography}
+
+\appendix
+\section{Population spread under Cheng-style controls}
+On normal text, the participation ratio roughly doubles from the embedding to its maximum at block 9 (WikiText: 242 to 456; FineWeb: 335 to 639). It stays high over a broad range, then falls, and drops sharply at block 32 (Figure A1). The bootstrap puts the peak at block 9 in every resample. On shuffled text, the spread peaks at block 2 and declines with depth. At block 9 the normal-text spread is 4.0 times (WikiText) and 8.0 times (FineWeb) the shuffled value. Random initialisations have no interior peak: their spread exceeds 2,000 by block 2 and keeps growing to about 3,200 at block 32. These large values reflect nearly uncorrelated directions. They also grow with sample size, so they should be read as ``very high'' rather than as exact values.
+
+This compares population spread under the controls used by Cheng et al. Their principal statistic was intrinsic dimension.
+\panel{e1-controls}{Figure A1. Spread across depth}{Participation ratio (log scale) of last-token states, full sample of 50,000 prompts per run. Random-init curves for the three seeds overlap. Built by \texttt{make\_figures.py} from the saved bootstrap files.}
+
+\section{Context length and measure choice}
+\status{exploratory}
+On FineWeb windows that share documents and final tokens, keeping only the last 22 of 256 tokens moves the raw PR peak from block 9 to block 5 (paired bootstrap shift $+4$ [$+4$, $+4$]). The short-context curve is also within 5\% of its maximum at blocks 4--6 and 9--10. The location depends on the measure. On unit-length states the peaks are at 17 (short) and 9 (long). With $\exp$(eigenvalue entropy) on raw states they are at 4 and 9. On shuffled text the peak stays at block 2 at both lengths. The competitor count halves by block 5 at both lengths. The agreed half-margin onset sits at block 31 at both lengths, so it is uninformative here.
+\panel{context-length}{Figure B1. Matched short and long contexts}{The short context is the last 22 tokens of the 256-token window; documents, final tokens and banks are the same. Saved output of notebook 05, \S10.}
+
+
+
+\section{Further material available}
+\begin{itemize}\itemsep0pt
+\item Estimator calibration and GRIDE scale sensitivity (notebooks 01, 04).
+\item Intrinsic-dimension profiles (TwoNN, GRIDE, ABIDE) beside PR (notebooks 03, 04).
+\item Bootstrap bias correction.
+\item Per-bank and per-seed curves, competitor turnover and same-token control (notebook 05).
+\item Packing histograms and the permutation procedure (notebook 06).
+\end{itemize}
+
+\input{appendix-figures}
+\end{document}

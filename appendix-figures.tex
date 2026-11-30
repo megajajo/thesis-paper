@@ -1,0 +1,92 @@
+% Figure catalogue: every saved notebook figure in one place, in notebook order.
+% Images in figures/notebooks/ are the embedded outputs of code/notebooks/*.ipynb,
+% named nbNN-cellMM[-k].png (notebook, cell index, image within the cell).
+% Figures already used in the main text point to their existing files in figures/.
+% Descriptions restate the notebooks' own text; they add no new results.
+% Remove this \input from outline.tex when the catalogue is no longer needed.
+
+\newcommand{\catfig}[3]{\begin{center}\begin{minipage}{\linewidth}\centering\includegraphics[width=\linewidth,height=0.42\textheight,keepaspectratio]{#1}\par\smallskip\raggedright\small\textbf{#2.} #3\end{minipage}\end{center}}
+
+\clearpage
+\section{Figure catalogue}
+\status{working collection; to be pruned}
+All figures are for Meta-Llama-3-8B (base, bf16), apart from notebook~01, which uses synthetic data. ``Block $\ell$'' is the residual stream at the last position after block $\ell$; block~0 is the token embedding.
+
+% ---------------------------------------------------------------------------
+\subsection{Notebook 01: ID estimator calibration (synthetic data)}
+Synthetic point clouds of known intrinsic dimension $d$ embedded in $D=4{,}096$ dimensions, used to check TwoNN, GRIDE and ABIDE before applying them to Llama states.
+
+\catfig{figures/notebooks/nb01-cell04.png}{C1.1. Estimated versus true dimension}{$n=10{,}000$ points. Each estimator against the true $d$; the dashed line is perfect agreement. All estimators fall below it at high $d$.}
+\catfig{figures/notebooks/nb01-cell06.png}{C1.2. GRIDE across neighbour scales}{One line per true $d$ (dotted: true value). A flat stretch is the plateau Cheng et al.\ used to choose the scale; on clean data it should sit at the true $d$.}
+\catfig{figures/notebooks/nb01-cell08.png}{C1.3. Effect of sample size at $d=40$}{How much of the bias at Cheng-like dimensions comes from $n$. At $n=10{,}000$ the estimates are TwoNN 29.4, GRIDE (rank 32) 25.3 and ABIDE 27.4; ABIDE's mean $k^*$ is about 4.}
+
+% ---------------------------------------------------------------------------
+\subsection{Notebook 02: smoke run (WikiText-103, 1,024 sequences)}
+One partition of 1,024 points, no intervals across partitions. These profiles check that the pipeline is sane; they are not a reproduction of Cheng et al.
+
+\catfig{figures/notebooks/nb02-cell06.png}{C2.1. State health}{Per site: mean state norm, largest absolute entry, and the ratio of the top dimension's RMS to the median RMS (log scale; dashed: the provisional $10\times$ threshold used by the \texttt{no\_outliers} variant).}
+\catfig{figures/notebooks/nb02-cell12.png}{C2.2. Spread across layers}{Participation ratio and $\exp$(eigenvalue entropy), in ``number of directions''. With $n=1{,}024$ both are capped at 1,023 by the sample.}
+\catfig{figures/notebooks/nb02-cell14.png}{C2.3. Intrinsic dimension across layers}{TwoNN, GRIDE at neighbour rank 32 and ABIDE (band: $\pm1.96$ Fisher SE, which notebook~01 showed understates the real error).}
+\catfig{figures/notebooks/nb02-cell17.png}{C2.4. GRIDE by scale and site (map)}{GRIDE ID of raw states for each neighbour rank and site. A plateau over ranks would indicate a well-defined ID.}
+\catfig{figures/notebooks/nb02-cell18.png}{C2.5. GRIDE by scale (selected sites)}{The same estimates as C2.4, one line per site.}
+\catfig{figures/notebooks/nb02-cell20.png}{C2.6. ABIDE diagnostics}{Mean selected neighbourhood size $k^*$ and the change in the last of five iterations (non-zero means not converged).}
+
+% ---------------------------------------------------------------------------
+\subsection{Notebook 03: ID and spread profiles (WikiText-20, normal vs shuffled)}
+50,000 WikiText-103 windows of 20 words per condition, split into 5 partitions of 10,000. Bands are 95\% $t$-intervals over partitions; they omit estimator bias.
+
+\catfig{figures/notebooks/nb03-cell07.png}{C3.1. ID profile, normal vs shuffled}{One panel per estimator, raw states. Tests Cheng et al.'s claim of a mid-layer ID peak on normal text that is absent or weaker on shuffled text.}
+\catfig{figures/notebooks/nb03-cell09.png}{C3.2. Spread profile, normal vs shuffled}{Participation ratio and $\exp$(eigenvalue entropy), raw states; no longer capped by the sample at $n=10{,}000$.}
+\catfig{figures/notebooks/nb03-cell14.png}{C3.3. Estimators side by side}{All ID estimators on normal text, raw states.}
+\catfig{figures/notebooks/nb03-cell16.png}{C3.4. GRIDE at several scales}{GRIDE profiles at several neighbour ranks, raw states, normal and shuffled.}
+\catfig{figures/notebooks/nb03-cell17.png}{C3.5. GRIDE rank $\times$ site map}{Normal text, raw states.}
+\catfig{figures/notebooks/nb03-cell19.png}{C3.6. Preprocessing variants}{Normal text: raw, \texttt{unit} (removes norm growth) and \texttt{no\_outliers} (drops dimensions with RMS above $10\times$ the median).}
+\catfig{figures/notebooks/nb03-cell21.png}{C3.7. ABIDE diagnostics}{Mean $k^*$ per site (minimum 3) and the largest last-iteration change across partitions.}
+
+% ---------------------------------------------------------------------------
+\subsection{Notebook 04: E1 controls}
+\catfig{figures/notebooks/nb04-cell08.png}{C4.1. Pretrained vs untrained (WikiText-20)}{Pretrained normal and shuffled against three random initialisations (seeds 0--2) on normal and shuffled text, raw states, log scale.}
+\catfig{figures/notebooks/nb04-cell10.png}{C4.2. Untrained runs alone}{Linear scale: structure across depth, and differences between seeds and text conditions.}
+\catfig{figures/notebooks/nb04-cell12.png}{C4.3. Shuffled control across corpora and lengths}{Normal vs shuffled text for each corpus and length, pretrained, raw states. Top row participation ratio, bottom row GRIDE at rank 32 (both log scale); untrained seed~0 for reference.}
+\catfig{figures/notebooks/nb04-cell14.png}{C4.4. Context length, raw states}{FineWeb-22 vs FineWeb-256: same documents and final token, only the preceding context differs. Shuffled shown thin.}
+\catfig{figures/notebooks/nb04-cell16.png}{C4.5. Context length, unit-length states}{As C4.4 after removing norm growth.}
+\catfig{figures/notebooks/nb04-cell18.png}{C4.6. Corpus at matched length}{WikiText-20 vs FineWeb-22 (both about 22 model tokens). Differences reflect corpus and windowing, not length.}
+\catfig{figures/notebooks/nb04-cell27.png}{C4.7. FineWeb-22, raw vs unit: one peak or two?}{Full-sample participation ratio with 95\% basic bootstrap bands per block, FineWeb-256 for comparison, and the distribution of bootstrap peak locations.}
+\catfig{figures/notebooks/nb04-cell31.png}{C4.8. Peak location depends on normalisation}{Participation ratio divided by its own maximum over blocks 2--32 for raw, unit and \texttt{no\_outliers} states; markers show each curve's peak.}
+
+% ---------------------------------------------------------------------------
+\subsection{Notebook 05: E2 competitors (FineWeb-256, 48 banks of 1,024)}
+Competitor count: other contexts' final states that are closer to the current state than the context's own final state.
+
+\catfig{figures/notebooks/nb05-cell07.png}{C5.1. Reproduction of Mudarisov et al.\ Fig.~3}{Pretrained, normal, raw. Distance to the own endpoint and to the mean alternative, and competitor count (median and 10--90\% of contexts; zero drawn at $10^{-2}$), for cosine and normalised Euclidean distance.}
+\catfig{figures/notebooks/nb05-cell10.png}{C5.2. Bank-to-bank variation}{Thin lines: means of each of the 48 banks; band: 2.5--97.5\% range over banks. The paper's figures use one bank.}
+\catfig{figures/notebooks/nb05-cell14.png}{C5.3. Turnover of competitor sets}{Jaccard overlap of adjacent sets and entry and exit fractions (paper Eq.~65), for both metrics.}
+\catfig{figures/notebooks/nb05-cell17.png}{C5.4. Shuffled and untrained controls}{Mean competitor count and mean margin for each condition, raw states. Untrained cosine counts are zero at every block (drawn at $10^{-2}$).}
+\catfig{figures/notebooks/nb05-cell21-1.png}{C5.5. Preprocessing variants, cosine}{Columns: raw, centred, centred without outlier dimensions, final-token embedding direction removed. Rows: mean count and mean margin.}
+\catfig{figures/notebooks/nb05-cell21-2.png}{C5.6. Preprocessing variants, Euclidean}{As C5.5 for normalised Euclidean distance.}
+\catfig{figures/notebooks/nb05-cell25.png}{C5.7. Same-final-token control (paper App.~F.2)}{50 final tokens $\times$ 40 contexts. Each query compared with the 39 contexts sharing its final token (thick) and a matched bank of 39 with other tokens (thin).}
+\catfig{figures/notebooks/nb05-cell35.png}{C5.8. Competitors against the E1 spread peak}{Cosine and Euclidean margin as fractions of their block-32 value, cosine count as a fraction of its block-1 value, and participation ratio as a fraction of its maximum. Shading marks blocks within 5\% of the PR maximum (not a confidence interval); dotted: GRIDE peak.}
+\catfig{figures/notebooks/nb05-cell38.png}{C5.9. Context length and competitors}{FineWeb-22 (dashed) vs FineWeb-256 (solid), same contexts and banks, raw states. The prediction for this comparison was recorded before the 22-token results were seen.}
+\catfig{figures/context-length.png}{C5.10. Matched short and long contexts (main text Figure B1)}{Normalised cosine count, share of contexts with no competitors, and participation ratio at both lengths, blocks 1--20.}
+
+% ---------------------------------------------------------------------------
+\subsection{Notebook 06: endpoint packing and membership}
+\catfig{figures/notebooks/nb06-cell03.png}{C6.1. Distances between final states}{Mean within-bank distance between endpoints for random, trained normal and trained shuffled runs, before (solid) and after (pale) centring.}
+\catfig{figures/notebooks/nb06-cell06.png}{C6.2. Where membership changes}{Mean competitor entries and exits per context over blocks 15--21, a window chosen after inspecting notebook~05.}
+\catfig{figures/notebooks/nb06-cell09.png}{C6.3. Local endpoint packing (WikiText pilot)}{Cumulative distribution of each endpoint's cosine distance to its nearest and median alternative, raw and centred. One bank of 1,024 from the smoke run; the FineWeb comparison is still pending (block-32 states not available locally).}
+\catfig{figures/notebooks/nb06-cell11.png}{C6.4. All within-bank pair distances (WikiText pilot)}{Percentage of endpoint pairs per 0.01 cosine-distance bin, raw and centred. FineWeb version pending, as in C6.3.}
+\catfig{figures/notebooks/nb06-cell13-1.png}{C6.5. Mean distance per endpoint, FineWeb-256}{Each endpoint's mean distance to the 1,023 others in its bank, trained vs three random seeds, raw and centred.}
+\catfig{figures/notebooks/nb06-cell13-2.png}{C6.6. Mean distance per endpoint, WikiText}{As C6.5 on one matched WikiText bank, centred within that bank.}
+\catfig{figures/notebooks/nb06-cell15.png}{C6.7. Same-token endpoint grouping}{Left: per final token, mean different-token minus same-token endpoint distance (39 each). Right: the same gap by query block. At block 32 the gap is 0.156 for trained normal text, about 0.008 for each random seed and 0.101 for shuffled text, positive for all 50 tokens in every condition.}
+\catfig{figures/notebooks/nb06-cell17-1.png}{C6.8. Centring and the competitor influx, FineWeb-256}{Entries, exits and share of contexts with an entry around the raw shuffled-text rebound (blocks 15--22), for raw, centred, centred without outliers and token-direction-removed states. Shading: 10th--90th percentiles of bank means.}
+\catfig{figures/notebooks/nb06-cell17-2.png}{C6.9. Centring and the competitor influx, FineWeb-22}{As C6.8 for the 22-token contexts.}
+\catfig{figures/input-prediction.png}{C6.10. Input token versus prediction (main text Figure 1)}{Same-block distances for the four pair groups and the within-input prediction gap.}
+\catfig{figures/matched-gap.png}{C6.11. Prediction gap within the same input token (main text Figure 2)}{818 eligible queries, raw and centred, with the 95\% pointwise permutation band.}
+\catfig{figures/gap-components.png}{C6.12. What moves during the dip (main text Figure 3)}{Same- and different-prediction distances and participation ratio of the eligible queries.}
+\catfig{figures/input-token-projection.png}{C6.13. Figure~1 under token and random projection}{The four-group means and prediction gaps after removing the query token's embedding axis from both states, or a random axis (mean of 16 draws). Token-control curves start at block~1.}
+\catfig{figures/block-token-subspace.png}{C6.14. Removing the block-specific token-centroid subspace}{Held-out pairs (two folds of 20 prompts per token). Removing the 49 contrast directions between token means reduces the block-32 ordering gap from 0.0726 to 0.0052; a random 50-dimensional subspace leaves it near 0.0725.}
+
+% ---------------------------------------------------------------------------
+\subsection{Built from saved runs}
+\catfig{figures/e1-controls.png}{C7.1. Spread across depth (Figure A1)}{Participation ratio of last-token states, 50,000 prompts per run; built by \texttt{make\_figures.py}.}
+\catfig{figures/shared-direction.png}{C7.2. Endpoint distances and competitor counts (Figure 4)}{Raw and centred; built by \texttt{make\_figures.py}.}
