@@ -38,7 +38,7 @@ Supporting controls & Cheng-style controls characterise population spread. Chang
 \begin{abstract}
 Possible directions for the multi-model paper:
 \begin{itemize}
-\item \textbf{Which prompts remain close?} Start with the two mixed groups in Figure~2, then use the fixed-input comparison to show how prediction identity distinguishes prompts within the same token.
+\item \textbf{Which prompts remain close?} Start with the two mixed groups in Figure~2, then use the fixed-input comparison to show how prediction identity distinguishes prompts within the same token. Possible lead: even at the final block, whose state chooses the next token, sharing the last input token keeps a pair closer on average than sharing the prediction (0.7263 versus 0.7957). On held-out pairs, removing the original embedding direction leaves this gap almost unchanged, whereas removing the block-32 token-centroid contrasts removes about 93\%. This suggests the separation lies along token directions specific to that block, not the token's original embedding axis. Shown so far for Llama only.
 \item \textbf{When does the prediction gap narrow?} Lead with the early rise and subsequent dip if they replicate. Follow the two underlying distances to explain how the gap can shrink while both groups spread apart.
 \item \textbf{Which geometric findings survive centring?} Compare the persistence of the matched gap on normal text with the disappearance of the competitor rebound on shuffled text. These use different samples and statistics.
 \end{itemize}
