@@ -20,16 +20,6 @@ Synthetic point clouds of known intrinsic dimension $d$ embedded in $D=4{,}096$ 
 \catfig{figures/notebooks/nb01-cell06.png}{C1.2. GRIDE across neighbour scales}{One line per true $d$ (dotted: true value). A flat stretch is the plateau Cheng et al.\ used to choose the scale; on clean data it should sit at the true $d$.}
 \catfig{figures/notebooks/nb01-cell08.png}{C1.3. Effect of sample size at $d=40$}{How much of the bias at Cheng-like dimensions comes from $n$. At $n=10{,}000$ the estimates are TwoNN 29.4, GRIDE (rank 32) 25.3 and ABIDE 27.4; ABIDE's mean $k^*$ is about 4.}
 
-% ---------------------------------------------------------------------------
-\subsection{Notebook 02: smoke run (WikiText-103, 1,024 sequences)}
-One partition of 1,024 points, no intervals across partitions. These profiles check that the pipeline is sane; they are not a reproduction of Cheng et al.
-
-\catfig{figures/notebooks/nb02-cell06.png}{C2.1. State health}{Per site: mean state norm, largest absolute entry, and the ratio of the top dimension's RMS to the median RMS (log scale; dashed: the provisional $10\times$ threshold used by the \texttt{no\_outliers} variant).}
-\catfig{figures/notebooks/nb02-cell12.png}{C2.2. Spread across layers}{Participation ratio and $\exp$(eigenvalue entropy), in ``number of directions''. With $n=1{,}024$ both are capped at 1,023 by the sample.}
-\catfig{figures/notebooks/nb02-cell14.png}{C2.3. Intrinsic dimension across layers}{TwoNN, GRIDE at neighbour rank 32 and ABIDE (band: $\pm1.96$ Fisher SE, which notebook~01 showed understates the real error).}
-\catfig{figures/notebooks/nb02-cell17.png}{C2.4. GRIDE by scale and site (map)}{GRIDE ID of raw states for each neighbour rank and site. A plateau over ranks would indicate a well-defined ID.}
-\catfig{figures/notebooks/nb02-cell18.png}{C2.5. GRIDE by scale (selected sites)}{The same estimates as C2.4, one line per site.}
-\catfig{figures/notebooks/nb02-cell20.png}{C2.6. ABIDE diagnostics}{Mean selected neighbourhood size $k^*$ and the change in the last of five iterations (non-zero means not converged).}
 
 % ---------------------------------------------------------------------------
 \subsection{Notebook 03: ID and spread profiles (WikiText-20, normal vs shuffled)}
@@ -80,13 +70,13 @@ Competitor count: other contexts' final states that are closer to the current st
 \catfig{figures/notebooks/nb06-cell15.png}{C6.7. Same-token endpoint grouping}{Left: per final token, mean different-token minus same-token endpoint distance (39 each). Right: the same gap by query block. At block 32 the gap is 0.156 for trained normal text, about 0.008 for each random seed and 0.101 for shuffled text, positive for all 50 tokens in every condition.}
 \catfig{figures/notebooks/nb06-cell17-1.png}{C6.8. Centring and the competitor influx, FineWeb-256}{Entries, exits and share of contexts with an entry around the raw shuffled-text rebound (blocks 15--22), for raw, centred, centred without outliers and token-direction-removed states. Shading: 10th--90th percentiles of bank means.}
 \catfig{figures/notebooks/nb06-cell17-2.png}{C6.9. Centring and the competitor influx, FineWeb-22}{As C6.8 for the 22-token contexts.}
-\catfig{figures/input-prediction.png}{C6.10. Input token versus prediction (main text Figure 1)}{Same-block distances for the four pair groups and the within-input prediction gap.}
-\catfig{figures/matched-gap.png}{C6.11. Prediction gap within the same input token (main text Figure 2)}{818 eligible queries, raw and centred, with the 95\% pointwise permutation band.}
-\catfig{figures/gap-components.png}{C6.12. What moves during the dip (main text Figure 3)}{Same- and different-prediction distances and participation ratio of the eligible queries.}
-\catfig{figures/input-token-projection.png}{C6.13. Figure~1 under token and random projection}{The four-group means and prediction gaps after removing the query token's embedding axis from both states, or a random axis (mean of 16 draws). Token-control curves start at block~1.}
+\catfig{figures/input-prediction.png}{C6.10. Input token versus prediction (main text Figure 2)}{Same-block distances for the four pair groups and the within-input prediction gap.}
+\catfig{figures/matched-gap.png}{C6.11. Prediction gap within the same input token (main text Figure 3)}{818 eligible queries, raw and centred, with the 95\% pointwise permutation band.}
+\catfig{figures/gap-components.png}{C6.12. What moves during the dip (main text Figure 4)}{Same- and different-prediction distances and participation ratio of the eligible queries.}
+\catfig{figures/input-token-projection.png}{C6.13. Figure~2 under token and random projection}{The four-group means and prediction gaps after removing the query token's embedding axis from both states, or a random axis (mean of 16 draws). Token-control curves start at block~1.}
 \catfig{figures/block-token-subspace.png}{C6.14. Removing the block-specific token-centroid subspace}{Held-out pairs (two folds of 20 prompts per token). Removing the 49 contrast directions between token means reduces the block-32 ordering gap from 0.0726 to 0.0052; a random 50-dimensional subspace leaves it near 0.0725.}
 
 % ---------------------------------------------------------------------------
 \subsection{Built from saved runs}
 \catfig{figures/e1-controls.png}{C7.1. Spread across depth (Figure A1)}{Participation ratio of last-token states, 50,000 prompts per run; built by \texttt{make\_figures.py}.}
-\catfig{figures/shared-direction.png}{C7.2. Endpoint distances and competitor counts (Figure 4)}{Raw and centred; built by \texttt{make\_figures.py}.}
+\catfig{figures/shared-direction.png}{C7.2. Endpoint distances and competitor counts (Figure 5)}{Raw and centred; built by \texttt{make\_figures.py}.}
